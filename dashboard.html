@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RememberMe - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-cyan: #00d4ff;
+            --primary-dark: #0a0e27;
+            --secondary-dark: #1a1a4d;
+            --card-bg: rgba(10, 14, 39, 0.85);
+            --border-color: rgba(0, 212, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: #aeb9da;
+            --sidebar-bg: rgba(10, 14, 39, 0.95);
+            color-scheme: dark;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-dark) 50%, #0f1c3f 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background effects from Intro */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            animation: moveGradient 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes moveGradient {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, 50px); }
+        }
+
+        /* ensure content is above background */
+        .sidebar, .main-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* === SIDEBAR === */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            left: 0;
+            top: 0;
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-header a {
+            text-decoration: none;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #ffffff 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 1.5rem;
+            color: var(--primary-cyan);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.05);
+            margin: 0 1.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .home-btn:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 1.5rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: var(--primary-cyan);
+            transform: scaleY(0);
+            transform-origin: center;
+            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.08);
+            border-left-color: var(--primary-cyan);
+            transform: translateX(5px);
+        }
+
+        .nav-link.active::before {
+            transform: scaleY(1);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+        }
+
+        /* === MAIN CONTENT === */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* === HEADER === */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: rgba(10, 14, 39, 0.6);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            animation: slideInLeft 0.6s ease-out;
+            transition: all 0.4s ease;
+        }
+
+        .top-bar:hover {
+            border-color: rgba(0, 212, 255, 0.4);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.05);
+        }
+
+        .top-bar h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #ffffff 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: slideInLeft 0.7s ease-out;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 212, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-profile:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        /* === STATS SECTION === */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .stat-card:hover {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1);
+            transform: translateY(-5px);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-cyan);
+        }
+
+        /* === SEARCH & FILTER === */
+        .search-filter-bar {
+            display: grid;
+            grid-template-columns: 1fr repeat(3, 200px) auto;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            align-items: end;
+        }
+
+        .search-input,
+        .filter-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.9rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .search-input:focus,
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .filter-select option,
+        .search-input[type="date"]::-webkit-calendar-picker-indicator {
+            background: var(--primary-dark);
+            color: var(--text-primary);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%);
+            color: var(--primary-dark);
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-add::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: left 0.5s ease;
+        }
+
+        .btn-add:hover::before {
+            left: 100%;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+        }
+
+        /* === OPPORTUNITY FEED === */
+        .opportunities-section {
+            margin-bottom: 3rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary-cyan);
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .opportunities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .opportunity-card {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 1.8rem;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .opportunity-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(0, 212, 255, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .opportunity-card:hover::after {
+            opacity: 1;
+        }
+
+        .opportunity-card:hover {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 20px 50px rgba(0, 212, 255, 0.2);
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .opportunity-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-cyan) 0%, #008fb3 100%);
+        }
+
+        .opportunity-card:hover {
+            border-color: var(--primary-cyan);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.15);
+            transform: translateY(-5px);
+        }
+
+        /* List View for 'All Opportunities' */
+        .opportunities-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .opportunities-list .opportunity-card {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+        }
+
+        .opportunities-list .opportunity-card:hover {
+            transform: translateX(5px);
+        }
+
+        .opportunities-list .card-header {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            justify-content: flex-start;
+        }
+
+        .opportunities-list .role {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .opportunities-list .card-info {
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .opportunities-list .card-footer {
+            margin: 0;
+            padding: 0;
+            border: none;
+            justify-content: flex-end;
+        }
+
+        .opportunities-list .btn-apply,
+        .opportunities-list .btn-save {
+            padding: 0.6rem 1rem;
+            flex: 0 1 auto;
+        }
+
+        /* Mobile adjustments for list view */
+        @media (max-width: 900px) {
+            .opportunities-list .opportunity-card {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .opportunities-list .card-footer {
+                justify-content: flex-start;
+                border-top: 1px solid var(--border-color);
+                padding-top: 1rem;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .company-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-badge {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary-cyan);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .role {
+            font-size: 1.1rem;
+            color: var(--primary-cyan);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .card-info {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-apply,
+        .btn-save {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-apply::before,
+        .btn-save::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-apply:hover::before,
+        .btn-save:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-apply {
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%);
+            color: var(--primary-dark);
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn-save {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--primary-cyan);
+            border: 1px solid var(--primary-cyan);
+        }
+
+        .btn-save:hover {
+            background: rgba(0, 212, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 212, 255, 0.2);
+            border-color: var(--primary-cyan);
+        }
+
+        .btn-save.saved {
+            background: var(--primary-cyan);
+            color: var(--primary-dark);
+        }
+
+        .btn-save.saved:hover {
+            box-shadow: 0 12px 25px rgba(0, 212, 255, 0.4);
+        }
+
+        /* === MODAL === */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(10, 14, 39, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(0, 212, 255, 0.2);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(0, 212, 255, 0.4);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -1000px 0;
+            }
+            100% {
+                background-position: 1000px 0;
+            }
+        }
+
+        @keyframes floatUp {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            color: var(--primary-cyan);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--primary-cyan);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group textarea,
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.9rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            resize: none;
+        }
+
+        .form-group textarea:focus,
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-cyan);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .btn-extract {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%);
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-extract:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+            .main-content {
+                margin-left: 200px;
+            }
+            .search-filter-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                width: 250px;
+                z-index: 40;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .opportunities-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .top-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* === NOTIFICATIONS === */
+        .notification-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .notification-icon {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .notification-icon:hover {
+            color: var(--primary-cyan);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--error-color);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 50%;
+            display: none;
+            box-shadow: 0 0 10px rgba(255,71,87,0.4);
+            animation: bounce 0.6s ease-in-out infinite;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            width: 320px;
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            z-index: 1000;
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .notification-dropdown.active {
+            display: flex;
+        }
+
+        .notif-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .notif-body {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .notif-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .notif-timer {
+            color: var(--error-color);
+            font-family: monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-top: 5px;
+            display: inline-block;
+        }
+
+        /* === SCROLLBAR === */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-cyan);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00a3cc;
+        }
+
+        /* === FLOATING AI CHATBOT === */
+        .ai-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+            z-index: 100;
+            transition: all 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .ai-fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.5);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .ai-chat-window {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background: rgba(10, 14, 39, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .ai-chat-window.active {
+            display: flex;
+        }
+
+        .ai-chat-header {
+            background: rgba(0, 212, 255, 0.1);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .ai-chat-header h3 {
+            color: var(--primary-cyan);
+            font-size: 1.1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ai-chat-body {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .ai-message {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            border-bottom-left-radius: 2px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: var(--text-primary);
+            max-width: 85%;
+        }
+
+        .ai-message.user {
+            background: rgba(0, 212, 255, 0.1);
+            align-self: flex-end;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 2px;
+            color: var(--primary-cyan);
+        }
+
+        .ai-chat-input {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .ai-chat-input input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.8rem;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .ai-chat-input input:focus {
+            border-color: var(--primary-cyan);
+        }
+
+        .ai-chat-input button {
+            background: var(--primary-cyan);
+            color: var(--primary-dark);
+            border: none;
+            border-radius: 8px;
+            padding: 0 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ai-chat-input button:hover {
+            opacity: 0.9;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="intro.html" class="sidebar-logo" style="display: block;">🎯 RememberMe</a>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link active" onclick="showSection('dashboard')">
+                    <span class="nav-icon">⭐</span>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection('opportunities')">
+                    <span class="nav-icon">💼</span>
+                    <span>All Opportunities</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection('saved')">
+                    <span class="nav-icon">🔖</span>
+                    <span>Saved</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection('deadlines')">
+                    <span class="nav-icon">⏳</span>
+                    <span>Deadlines</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection('profile')">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Profile</span>
+                </a>
+            </li>
+            <li class="nav-item" style="margin-top: 2rem; border-top: 1px solid rgba(0, 212, 255, 0.2); padding-top: 1rem;">
+                <a class="nav-link" onclick="handleLogout()">
+                    <span class="nav-icon">👋</span>
+                    <span>Logout</span>
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <h1>Welcome back! 👋</h1>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <button class="btn-add" onclick="openAddModal()" style="padding: 0.6rem 1rem;">+ Add Opportunity</button>
+                
+                <!-- Notification Bell -->
+                <div class="notification-wrapper" id="notifWrapper" onclick="toggleNotifications()">
+                    <div class="notification-icon">🔔</div>
+                    <div class="notification-badge" id="notifBadge">0</div>
+                    
+                    <div class="notification-dropdown" id="notifDropdown" onclick="(e) => e.stopPropagation()">
+                        <div class="notif-header">
+                            Alerts
+                            <button onclick="markAllNotificationsRead()" style="background:none; border:none; color:var(--primary-cyan); cursor:pointer; font-size:0.8rem;">Mark all read</button>
+                        </div>
+                        <div class="notif-body" id="notifBody">
+                            <div class="notif-item" style="text-align:center; color: var(--text-secondary);">No new alerts</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user-menu">
+                    <div class="user-profile">
+                        <div class="user-avatar" id="userInitial">J</div>
+                        <div>
+                            <div style="font-weight: 600;">John Doe</div>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);">Logged in</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- STATS SECTION -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📈</div>
+                <div class="stat-label">Total Opportunities</div>
+                <div class="stat-value" id="totalOpportunities">24</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏳</div>
+                <div class="stat-label">Upcoming Deadlines</div>
+                <div class="stat-value" id="upcomingDeadlines">5</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-label">Saved Opportunities</div>
+                <div class="stat-value" id="savedCount">8</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🚀</div>
+                <div class="stat-label">Applications</div>
+                <div class="stat-value" id="applicationsCount">3</div>
+            </div>
+        </div>
+
+        <!-- SEARCH & FILTER -->
+        <div class="search-filter-bar">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search opportunities..." onkeyup="filterOpportunities()">
+            <select class="filter-select" id="categoryFilter" onchange="filterOpportunities()">
+                <option value="">All Categories</option>
+                <option value="Internship">Internship</option>
+                <option value="Job">Job</option>
+                <option value="Hackathon">Hackathon</option>
+                <option value="Event">Event</option>
+            </select>
+            <select class="filter-select" id="roleFilter" onchange="filterOpportunities()">
+                <option value="">All Roles</option>
+                <option value="SWE">Software Engineer</option>
+                <option value="DS">Data Science</option>
+                <option value="PM">Product Manager</option>
+            </select>
+            <select class="filter-select" id="deadlineFilter" onchange="filterOpportunities()">
+                <option value="">All Deadlines</option>
+                <option value="soon">Within 7 days</option>
+                <option value="month">Within 30 days</option>
+                <option value="later">Later</option>
+            </select>
+        </div>
+
+        <!-- OPPORTUNITIES SECTION -->
+        <div class="opportunities-section">
+            <h2 class="section-title">Recommended Opportunities</h2>
+            <div class="opportunities-grid" id="opportunitiesGrid">
+                <!-- Opportunities will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD OPPORTUNITY MODAL -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Opportunity</h2>
+                <button class="close-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+                <label>Paste opportunity message or details:</label>
+                <textarea id="opportunityText" placeholder="Paste from WhatsApp, Email, Telegram, etc..." rows="6"></textarea>
+                <p style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem;">
+                    Example: "Google Summer Internship for 3rd year CSE students. Apply before 15 March. Apply link: https://..."
+                </p>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="companyName">Company Name</label>
+                    <input type="text" id="companyName" placeholder="e.g., Google">
+                </div>
+                <div class="form-group">
+                    <label for="roleType">Role</label>
+                    <input type="text" id="roleType" placeholder="e.g., SWE Intern">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" class="filter-select">
+                        <option value="Internship">Internship</option>
+                        <option value="Job">Job</option>
+                        <option value="Hackathon">Hackathon</option>
+                        <option value="Event">Event</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="deadline">Deadline</label>
+                    <input type="date" id="deadline" class="search-input">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="eligibility">Eligibility</label>
+                <textarea id="eligibility" placeholder="e.g., 3rd year CSE students" rows="2"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="applyLink">Apply Link</label>
+                <input type="url" id="applyLink" placeholder="https://...">
+            </div>
+
+            <button class="btn-extract" onclick="extractAndAdd()">Add Opportunity</button>
+            <button class="btn-extract" style="margin-top: 1rem; background: rgba(0, 212, 255, 0.1); color: var(--primary-cyan); border: 1px solid var(--primary-cyan);" onclick="extractFromText()">
+                🤖 AI Extract from Text
+            </button>
+        </div>
+    </div>
+
+    <!-- EDIT PROFILE MODAL -->
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-btn" onclick="closeEditProfileModal()">&times;</button>
+            </div>
+
+            <div class="form-group">
+                <label for="editName">Full Name</label>
+                <input type="text" id="editName" class="search-input" placeholder="Enter your full name">
+            </div>
+
+            <div class="form-group">
+                <label for="editEmail">Email Address</label>
+                <input type="email" id="editEmail" class="search-input" placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label for="editCollege">College Name</label>
+                <input type="text" id="editCollege" class="search-input" placeholder="Your College">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label for="editBranch">Branch</label>
+                    <select id="editBranch" class="filter-select">
+                        <option value="">Select Branch</option>
+                        <option value="CSE">Computer Science</option>
+                        <option value="ECE">Electronics</option>
+                        <option value="ME">Mechanical</option>
+                        <option value="CE">Civil</option>
+                        <option value="EE">Electrical</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editYear">Year of Study</label>
+                    <select id="editYear" class="filter-select">
+                        <option value="">Select Year</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-extract" onclick="saveProfileChanges()">Save Changes</button>
+            <button class="btn-extract" style="margin-top: 1rem; background: rgba(0, 212, 255, 0.1); color: var(--primary-cyan); border: 1px solid var(--primary-cyan);" onclick="closeEditProfileModal()">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Sample opportunities data
+        const defaultOpportunities = [
+            {
+                id: 1,
+                company: "Google",
+                role: "SWE Intern",
+                category: "Internship",
+                deadline: "2026-04-15",
+                eligibility: "3rd year CSE",
+                applyLink: "https://google.com/careers",
+                saved: false
+            },
+            {
+                id: 2,
+                company: "Microsoft",
+                role: "SWE Intern",
+                category: "Internship",
+                deadline: "2026-04-20",
+                eligibility: "3rd year CS/IT",
+                applyLink: "https://microsoft.com/careers",
+                saved: true
+            },
+            {
+                id: 3,
+                company: "Amazon",
+                role: "DS Intern",
+                category: "Internship",
+                deadline: "2026-04-10",
+                eligibility: "2nd/3rd year",
+                applyLink: "https://amazon.com/careers",
+                saved: false
+            },
+            {
+                id: 4,
+                company: "Goldman Sachs",
+                role: "Software Engineer",
+                category: "Job",
+                deadline: "2026-05-15",
+                eligibility: "All years",
+                applyLink: "https://gs.com/careers",
+                saved: false
+            },
+            {
+                id: 5,
+                company: "HackerEarth",
+                role: "Hackathon",
+                category: "Hackathon",
+                deadline: "2026-03-25",
+                eligibility: "All",
+                applyLink: "https://hackerearth.com",
+                saved: true
+            },
+            {
+                id: 6,
+                company: "Meta",
+                role: "PM Intern",
+                category: "Internship",
+                deadline: "2026-04-30",
+                eligibility: "3rd/4th year",
+                applyLink: "https://meta.com/careers",
+                saved: false
+            },
+            {
+                id: 7,
+                company: "Apple",
+                role: "iOS Engineer Intern",
+                category: "Internship",
+                deadline: "2026-03-13",
+                eligibility: "2nd/3rd year",
+                applyLink: "https://apple.com/careers",
+                saved: true
+            },
+            {
+                id: 8,
+                company: "Tesla",
+                role: "Firmware Intern",
+                category: "Internship",
+                deadline: "2026-03-14",
+                eligibility: "2nd/3rd year",
+                applyLink: "https://tesla.com/careers",
+                saved: true
+            },
+            {
+                id: 9,
+                company: "LinkedIn",
+                role: "Software Engineer Intern",
+                category: "Internship",
+                deadline: "2026-03-15",
+                eligibility: "2nd/3rd year",
+                applyLink: "https://linkedin.com/careers",
+                saved: true
+            },
+            {
+                id: 10,
+                company: "Netflix",
+                role: "Backend Engineer Intern",
+                category: "Internship",
+                deadline: "2026-03-16",
+                eligibility: "3rd year",
+                applyLink: "https://netflix.com/careers",
+                saved: true
+            },
+            {
+                id: 11,
+                company: "Uber",
+                role: "Data Analyst Intern",
+                category: "Internship",
+                deadline: "2026-03-17",
+                eligibility: "3rd/4th year",
+                applyLink: "https://uber.com/careers",
+                saved: true
+            },
+            {
+                id: 12,
+                company: "Stripe",
+                role: "Full Stack Intern",
+                category: "Internship",
+                deadline: "2026-03-18",
+                eligibility: "2nd/3rd year",
+                applyLink: "https://stripe.com/careers",
+                saved: true
+            }
+        ];
+
+        // Initialize from localStorage if it exists, otherwise use default samples
+        let opportunities = [];
+        try {
+            const savedData = localStorage.getItem('rememberme_opportunities');
+            if (savedData) {
+                opportunities = JSON.parse(savedData);
+            } else {
+                opportunities = defaultOpportunities;
+                localStorage.setItem('rememberme_opportunities', JSON.stringify(opportunities));
+            }
+        } catch(e) {
+            opportunities = defaultOpportunities;
+        }
+
+        function saveOpportunitiesToStorage() {
+            localStorage.setItem('rememberme_opportunities', JSON.stringify(opportunities));
+        }
+
+        // Initialize dashboard
+        function initDashboard() {
+            displayOpportunities(opportunities);
+            updateStats();
+            loadUserName();
+            generateNotifications(); // Check deadlines and trigger emails on load
+        }
+
+        function loadUserName() {
+            const userName = localStorage.getItem('userName') || 'John';
+            const initial = userName.charAt(0).toUpperCase();
+            document.getElementById('userInitial').textContent = initial;
+            document.querySelector('.user-profile').innerHTML = `
+                <div class="user-avatar">${initial}</div>
+                <div>
+                    <div style="font-weight: 600;">${userName}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary);">Logged in</div>
+                </div>
+            `;
+        }
+
+        function displayOpportunities(items, viewMode = 'grid') {
+            const container = document.getElementById('opportunitiesGrid');
+            
+            if (viewMode === 'list') {
+                container.className = 'opportunities-list';
+                container.innerHTML = items.map(opp => `
+                    <div class="opportunity-card">
+                        <div class="card-header">
+                            <span class="company-name" style="font-size: 1.1rem;">${opp.company}</span>
+                            <span class="card-badge" style="font-size: 0.75rem; padding: 0.2rem 0.6rem;">${opp.category}</span>
+                        </div>
+                        <div class="role">${opp.role}</div>
+                        <div class="card-info">⌛ ${new Date(opp.deadline).toLocaleDateString()}</div>
+                        <div class="card-info">🎯 ${opp.eligibility}</div>
+                        <div class="card-footer">
+                            <button class="btn-save ${opp.saved ? 'saved' : ''}" style="margin-right: 0.5rem;" onclick="toggleSave(${opp.id})">
+                                ${opp.saved ? '⭐' : '☆'}
+                            </button>
+                            <a href="${opp.applyLink}" target="_blank" class="btn-apply" style="text-align: center; text-decoration: none;">Apply Now</a>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.className = 'opportunities-grid';
+                container.innerHTML = items.map(opp => `
+                    <div class="opportunity-card">
+                        <div class="card-header">
+                            <div>
+                                <div class="company-name">${opp.company}</div>
+                            </div>
+                            <span class="card-badge">${opp.category}</span>
+                        </div>
+                        <div class="role">${opp.role}</div>
+                        <div class="card-info">⌛ <strong>${new Date(opp.deadline).toLocaleDateString()}</strong></div>
+                        <div class="card-info">🎯 ${opp.eligibility}</div>
+                        <div class="card-footer">
+                            <a href="${opp.applyLink}" target="_blank" class="btn-apply" style="text-align: center; text-decoration: none;">Apply Now →</a>
+                            <button class="btn-save ${opp.saved ? 'saved' : ''}" onclick="toggleSave(${opp.id})">
+                                ${opp.saved ? '⭐' : '☆'}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalOpportunities').textContent = opportunities.length;
+            document.getElementById('savedCount').textContent = opportunities.filter(o => o.saved).length;
+            
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const sevenDaysLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            document.getElementById('upcomingDeadlines').textContent = opportunities.filter(o => {
+                const deadline = new Date(o.deadline);
+                deadline.setHours(0,0,0,0);
+                return deadline <= sevenDaysLater && deadline >= today;
+            }).length;
+        }
+
+        // --- Notifications & SMTP Backend Logic ---
+        let notificationsStore = [];
+
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notifDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        function markAllNotificationsRead() {
+            document.getElementById('notifBadge').style.display = 'none';
+        }
+
+        async function generateNotifications() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            // Generate notifications for ALL opportunities, not just saved ones
+            const allOpps = opportunities;
+            const pendingNotifs = [];
+            
+            allOpps.forEach(opp => {
+                // Parse date purely as local time to avoid UTC +5:30 shift issues
+                let deadline = new Date();
+                if (opp.deadline) {
+                    const [y, m, d] = opp.deadline.split('-');
+                    deadline = new Date(y, m - 1, d);
+                }
+                deadline.setHours(0, 0, 0, 0);
+                
+                const diffTime = deadline - today;
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 5) {
+                    pendingNotifs.push({ ...opp, urgency: 'standard', diffDays, icon: 'ℹ️', message: `Reminder for ${opp.role} at ${opp.company}`, timeText: `Deadline in 5 days` });
+                } else if (diffDays === 2) {
+                    pendingNotifs.push({ ...opp, urgency: 'urgent', diffDays, icon: '⚠️', message: `URGENT: ${opp.company} application due in 2 days!`, timeText: `Deadline in 2 days` });
+                } else if (diffDays === 1) {
+                    pendingNotifs.push({ ...opp, urgency: 'tomorrow', diffDays, icon: '⏰', message: `DUE TOMORROW: ${opp.company} application!`, timeText: `1 day left` });
+                } else if (diffDays === 0) {
+                    pendingNotifs.push({ ...opp, urgency: 'today', diffDays, icon: '🚨', message: `FINAL DAY: Apply to ${opp.company} today!`, timeText: `<span class="notif-timer">CLOSING SOON</span>` });
+                } else if (diffDays > 0) {
+                    // Added: All other future opportunities
+                    pendingNotifs.push({ ...opp, urgency: 'upcoming', diffDays, icon: '📅', message: `Upcoming: ${opp.role} at ${opp.company}`, timeText: `${diffDays} days left` });
+                } else if (diffDays < 0) {
+                    // Optional: Deadline passed
+                    pendingNotifs.push({ ...opp, urgency: 'passed', diffDays, icon: '❌', message: `Deadline passed for ${opp.company}`, timeText: `${Math.abs(diffDays)} days ago` });
+                }
+            });
+
+            // Sort notifications so that the least amount of time left shows first
+            pendingNotifs.sort((a, b) => a.diffDays - b.diffDays);
+
+            notificationsStore = pendingNotifs;
+            updateNotificationUI();
+
+            // Check if we need to send SMTP emails
+            // The user requested:
+            // > 1 day left -> send email once at 12am (or first open of the day)
+            // == 1 day left -> send 3 times: 12am, 12pm, 6pm. 
+            // We use 'today' loosely as == 1 or 0 for urgency purposes.
+            
+            const currentHour = today.getHours();
+            let timeSlot = '';
+
+            // Determine current active time slot
+            if (currentHour >= 0 && currentHour < 12) {
+                timeSlot = '12am';
+            } else if (currentHour >= 12 && currentHour < 18) {
+                timeSlot = '12pm';
+            } else {
+                timeSlot = '6pm';
+            }
+
+            const EMAIL_SENT_KEY_BASE = 'v4_reminders_sent_' + today.toDateString();
+            const EMAIL_SENT_KEY_CURRENT_SLOT = EMAIL_SENT_KEY_BASE + '_' + timeSlot;
+            const EMAIL_SENT_KEY_12AM = EMAIL_SENT_KEY_BASE + '_12am';
+
+            // Filter emails based on urgency rules
+            let emailsToSend = [];
+
+            pendingNotifs.forEach(n => {
+                // If it's a 1-day deadline (tomorrow) or today, allow it to send 3 times a day
+                if (n.urgency === 'tomorrow' || n.urgency === 'today') {
+                    if (!localStorage.getItem(EMAIL_SENT_KEY_CURRENT_SLOT)) {
+                        emailsToSend.push(n);
+                    }
+                } 
+                // If it's more than 1 day (urgent/standard), only send it ONCE a day (during the 12am slot, or first open)
+                else if (n.urgency === 'urgent' || n.urgency === 'standard') {
+                    if (!localStorage.getItem(EMAIL_SENT_KEY_12AM)) {
+                        emailsToSend.push(n);
+                    }
+                }
+            });
+
+            if (emailsToSend.length > 0) {
+                await sendSMTPReminders(emailsToSend);
+                
+                // Mark the slots as sent
+                emailsToSend.forEach(n => {
+                    if (n.urgency === 'tomorrow' || n.urgency === 'today') {
+                        localStorage.setItem(EMAIL_SENT_KEY_CURRENT_SLOT, 'true');
+                    } else if (n.urgency === 'urgent' || n.urgency === 'standard') {
+                        localStorage.setItem(EMAIL_SENT_KEY_12AM, 'true');
+                    }
+                });
+            }
+        }
+
+        function updateNotificationUI() {
+            const badge = document.getElementById('notifBadge');
+            const body = document.getElementById('notifBody');
+            
+            if (notificationsStore.length === 0) {
+                badge.style.display = 'none';
+                body.innerHTML = '<div class="notif-item" style="text-align:center; color: var(--text-secondary);">No new alerts</div>';
+                return;
+            }
+
+            badge.textContent = notificationsStore.length;
+            badge.style.display = 'block';
+
+            body.innerHTML = notificationsStore.map(notif => {
+                return `
+                    <div class="notif-item" onclick="window.open('${notif.applyLink}', '_blank')">
+                        <div style="font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">${notif.icon} ${notif.message}</div>
+                        <div class="notif-time">${notif.timeText}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function sendSMTPReminders(notifsToSend) {
+            const userEmail = localStorage.getItem('userEmail');
+            if (!userEmail) return;
+
+            try {
+                // Assuming Node server is running on localhost:3000
+                const response = await fetch('http://localhost:3000/api/send-reminders', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userEmail: userEmail,
+                        notifications: notifsToSend
+                    })
+                });
+
+                if (response.ok) {
+                    console.log('Successfully sent SMTP reminders to', userEmail);
+                } else {
+                    console.error('Failed to send SMTP reminders');
+                }
+            } catch (error) {
+                console.error('Error connecting to Node server for emails:', error);
+            }
+        }
+
+        function toggleSave(id) {
+            const opp = opportunities.find(o => o.id === id);
+            if (opp) {
+                opp.saved = !opp.saved;
+                // Re-render based on current section layout mode
+                const isListView = document.getElementById('opportunitiesGrid').classList.contains('opportunities-list');
+                const isSavedView = document.querySelector('.nav-link[onclick*="saved"]').classList.contains('active');
+                
+                // If we are IN the saved view and we unsave, filter it out immediately
+                if (isSavedView) {
+                    displayOpportunities(opportunities.filter(o => o.saved), isListView ? 'list' : 'grid');
+                } else {
+                    filterOpportunities(); // applies current search/filter state AND re-renders
+                }
+                updateStats();
+                generateNotifications(); // Recalculate notifications when an item is saved/unsaved
+                saveOpportunitiesToStorage(); // Persist changes
+            }
+        }
+
+        function filterOpportunities() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const role = document.getElementById('roleFilter').value;
+            const deadline = document.getElementById('deadlineFilter').value;
+
+            let filtered = opportunities.filter(opp => {
+                const matchesSearch = opp.company.toLowerCase().includes(searchTerm) || 
+                                    opp.role.toLowerCase().includes(searchTerm) ||
+                                    opp.eligibility.toLowerCase().includes(searchTerm);
+                const matchesCategory = !category || opp.category === category;
+                const matchesRole = !role || opp.role.includes(role);
+                
+                let matchesDeadline = true;
+                if (deadline) {
+                    const today = new Date();
+                    const oppDeadline = new Date(opp.deadline);
+                    if (deadline === 'soon') matchesDeadline = oppDeadline <= new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                    if (deadline === 'month') matchesDeadline = oppDeadline <= new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+                    if (deadline === 'later') matchesDeadline = oppDeadline > new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+                }
+
+                return matchesSearch && matchesCategory && matchesRole && matchesDeadline;
+            });
+
+            const isListView = document.getElementById('opportunitiesGrid').classList.contains('opportunities-list');
+            const isSavedView = document.querySelector('.nav-link[onclick*="saved"]').classList.contains('active');
+            
+            if (isSavedView) {
+                filtered = filtered.filter(o => o.saved);
+            }
+            
+            displayOpportunities(filtered, isListView ? 'list' : 'grid');
+        }
+
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+            document.getElementById('opportunityText').value = '';
+        }
+
+        function openEditProfileModal() {
+            // Load current values
+            document.getElementById('editName').value = localStorage.getItem('userName') || '';
+            document.getElementById('editEmail').value = localStorage.getItem('userEmail') || '';
+            document.getElementById('editCollege').value = localStorage.getItem('userCollege') || '';
+            document.getElementById('editBranch').value = localStorage.getItem('userBranch') || '';
+            document.getElementById('editYear').value = localStorage.getItem('userYear') || '';
+            
+            document.getElementById('editProfileModal').classList.add('active');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').classList.remove('active');
+        }
+
+        function saveProfileChanges() {
+            const name = document.getElementById('editName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const college = document.getElementById('editCollege').value.trim();
+            const branch = document.getElementById('editBranch').value;
+            const year = document.getElementById('editYear').value;
+
+            // Validation
+            if (!name || !email) {
+                alert('❌ Please fill in Name and Email fields');
+                return;
+            }
+
+            if (!email.includes('@')) {
+                alert('❌ Please enter a valid email address');
+                return;
+            }
+
+            // Save to localStorage
+            localStorage.setItem('userName', name);
+            localStorage.setItem('userEmail', email);
+            localStorage.setItem('userCollege', college);
+            localStorage.setItem('userBranch', branch);
+            localStorage.setItem('userYear', year);
+
+            // Update profile display
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileEmail').textContent = email;
+            document.getElementById('profileCollege').textContent = college || 'Not specified';
+            document.getElementById('profileBranch').textContent = branch || 'Not specified';
+            document.getElementById('profileYear').textContent = year || 'Not specified';
+
+            // Update user name in top bar
+            const initial = name.charAt(0).toUpperCase();
+            document.getElementById('userInitial').textContent = initial;
+
+            closeEditProfileModal();
+            alert('✅ Profile updated successfully!');
+        }
+
+        async function extractFromText() {
+            const text = document.getElementById('opportunityText').value;
+            if (!text) {
+                alert('Please paste an opportunity message first!');
+                return;
+            }
+
+            try {
+                // Show loading state
+                const button = event.target;
+                const originalText = button.textContent;
+                button.textContent = '⏳ Extracting...';
+                button.disabled = true;
+
+                // Call MagicLoops API with modified prompt instruction to enforce JSON format
+                const aiPrompt = `Extract the following details from this opportunity text and return ONLY a valid JSON object with these exact keys: company, role, category, eligibility, applyLink. If a detail is missing, leave the string empty. \n\nOpportunity text:\n${text}`;
+
+                const response = await fetch('https://magicloops.dev/api/loop/f9dd8d93-3d6c-4874-a3d7-6b0821a0e877/run', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        input: aiPrompt
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const result = await response.json();
+                
+                // MagicLoops is now returning the direct JSON object as instructed
+                let extractedData = result;
+
+                // Handle string edge cases if MagicLoops ever wraps it
+                if (typeof result === 'string') {
+                    extractedData = JSON.parse(result.replace(/```json/g, '').replace(/```/g, '').trim());
+                } else if (result.answer) {
+                    try {
+                        extractedData = JSON.parse(result.answer.replace(/```json/g, '').replace(/```/g, '').trim());
+                    } catch(e) {
+                        extractedData = result; // Fallback
+                    }
+                }
+                
+                const company = extractedData.company || extractedData.Company || '';
+                const role = extractedData.role || extractedData.Role || extractedData.position || '';
+                const category = extractedData.category || extractedData.Category || 'Job';
+                const eligibility = extractedData.eligibility || extractedData.Eligibility || 'Check description';
+                const applyLink = extractedData.applyLink || extractedData.link || extractedData.Apply_Link || '';
+
+                // Fill form fields with extracted data
+                if (company) document.getElementById('companyName').value = company;
+                if (role) document.getElementById('roleType').value = role;
+                document.getElementById('category').value = category;
+                document.getElementById('eligibility').value = eligibility;
+                if (applyLink) document.getElementById('applyLink').value = applyLink;
+
+                alert('✨ AI extraction complete! Found ' + (company || role || 'opportunity details') + '. Please review and confirm.');
+                
+                // Restore button
+                button.textContent = originalText;
+                button.disabled = false;
+
+            } catch (error) {
+                console.error('Extraction error:', error);
+                alert('❌ Extraction failed. Please try again or fill in details manually.');
+                
+                // Restore button
+                const button = event.target;
+                button.textContent = '🤖 AI Extract from Text';
+                button.disabled = false;
+            }
+        }
+
+        function extractAndAdd() {
+            // Validate inputs BEFORE assigning defaults
+            const company = document.getElementById('companyName').value.trim();
+            const role = document.getElementById('roleType').value.trim();
+            const deadline = document.getElementById('deadline').value;
+            const category = document.getElementById('category').value || 'Job';
+            const eligibility = document.getElementById('eligibility').value.trim() || 'Check details';
+            const applyLink = document.getElementById('applyLink').value.trim() || '#';
+
+            // Check required fields
+            if (!company) {
+                alert('❌ Please fill in the Company Name field');
+                document.getElementById('companyName').focus();
+                return;
+            }
+
+            if (!role) {
+                alert('❌ Please fill in the Role field');
+                document.getElementById('roleType').focus();
+                return;
+            }
+
+            if (!deadline) {
+                alert('❌ Please select a Deadline');
+                document.getElementById('deadline').focus();
+                return;
+            }
+
+            const newId = opportunities.length > 0 ? Math.max(...opportunities.map(o => o.id)) + 1 : 1;
+
+            const newOpp = {
+                id: newId,
+                company: company,
+                role: role,
+                category: category,
+                deadline: deadline,
+                eligibility: eligibility,
+                applyLink: applyLink,
+                saved: false
+            };
+
+            opportunities.push(newOpp);
+            saveOpportunitiesToStorage(); // Persist changes
+            displayOpportunities(opportunities);
+            updateStats();
+            
+            // Clear form fields
+            document.getElementById('opportunityText').value = '';
+            document.getElementById('companyName').value = '';
+            document.getElementById('roleType').value = '';
+            document.getElementById('deadline').value = '';
+            document.getElementById('category').value = 'Internship';
+            document.getElementById('eligibility').value = '';
+            document.getElementById('applyLink').value = '';
+            
+            closeAddModal();
+            alert('✅ Opportunity added successfully!');
+        }
+
+        function showSection(section) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Reliable way to activate the correct link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const onclickText = link.getAttribute('onclick') || '';
+                if (onclickText.includes(`'${section}'`)) {
+                    link.classList.add('active');
+                }
+            });
+
+            const statsGrid = document.querySelector('.stats-grid');
+            const searchBar = document.querySelector('.search-filter-bar');
+            const oppSection = document.querySelector('.opportunities-section');
+            const sectionTitle = document.querySelector('.section-title');
+            
+            let profileSection = document.getElementById('profileSection');
+            if (!profileSection) {
+                profileSection = document.createElement('div');
+                profileSection.id = 'profileSection';
+                profileSection.style.display = 'none';
+                profileSection.innerHTML = `
+                    <h2 class="section-title">User Profile</h2>
+                    <div style="background: rgba(10, 14, 39, 0.6); padding: 2rem; border-radius: 15px; border: 1px solid var(--border-color);">
+                        <p style="margin-bottom: 1rem; color: var(--text-primary);"><strong>Name:</strong> <span id="profileName">-</span></p>
+                        <p style="margin-bottom: 1rem; color: var(--text-primary);"><strong>Email:</strong> <span id="profileEmail">-</span></p>
+                        <p style="margin-bottom: 1rem; color: var(--text-primary);"><strong>College:</strong> <span id="profileCollege">-</span></p>
+                        <p style="margin-bottom: 1rem; color: var(--text-primary);"><strong>Branch:</strong> <span id="profileBranch">-</span></p>
+                        <p style="margin-bottom: 2rem; color: var(--text-primary);"><strong>Year:</strong> <span id="profileYear">-</span></p>
+                        <button class="btn-save" onclick="openEditProfileModal()" style="background: linear-gradient(135deg, var(--primary-cyan) 0%, #008fb3 100%); color: var(--primary-dark);">Edit Profile</button>
+                    </div>
+                `;
+                document.querySelector('.main-content').appendChild(profileSection);
+            }
+
+            statsGrid.style.display = 'none';
+            searchBar.style.display = 'none';
+            oppSection.style.display = 'none';
+            profileSection.style.display = 'none';
+
+            let filteredOpps = [...opportunities];
+            let currentViewMode = 'grid';
+
+            switch(section) {
+                case 'dashboard':
+                    statsGrid.style.display = 'grid';
+                    searchBar.style.display = 'grid';
+                    oppSection.style.display = 'block';
+                    sectionTitle.textContent = "Recommended Opportunities";
+                    break;
+                case 'opportunities':
+                    searchBar.style.display = 'grid';
+                    oppSection.style.display = 'block';
+                    sectionTitle.textContent = "All Opportunities";
+                    currentViewMode = 'list'; // distinct professional list for 'All'
+                    break;
+                case 'saved':
+                    oppSection.style.display = 'block';
+                    sectionTitle.textContent = "Saved Opportunities";
+                    filteredOpps = filteredOpps.filter(o => o.saved);
+                    break;
+                case 'deadlines':
+                    oppSection.style.display = 'block';
+                    sectionTitle.textContent = "Upcoming Deadlines";
+                    currentViewMode = 'list'; // List is also good for deadlines
+                    const today = new Date();
+                    today.setHours(0,0,0,0);
+                    filteredOpps = filteredOpps.filter(o => new Date(o.deadline) >= today)
+                                               .sort((a,b) => new Date(a.deadline) - new Date(b.deadline));
+                    break;
+                case 'profile':
+                    // Update profile data when profile section is displayed
+                    const userName = localStorage.getItem('userName') || 'Guest User';
+                    const userEmail = localStorage.getItem('userEmail') || 'not@set.com';
+                    
+                    // Make sure elements exist before updating
+                    setTimeout(() => {
+                        const nameElement = document.getElementById('profileName');
+                        const emailElement = document.getElementById('profileEmail');
+                        const collegeElement = document.getElementById('profileCollege');
+                        const branchElement = document.getElementById('profileBranch');
+                        const yearElement = document.getElementById('profileYear');
+                        
+                        if (nameElement) nameElement.textContent = userName;
+                        if (emailElement) emailElement.textContent = userEmail;
+                        if (collegeElement) collegeElement.textContent = localStorage.getItem('userCollege') || 'Not specified';
+                        if (branchElement) branchElement.textContent = localStorage.getItem('userBranch') || 'Not specified';
+                        if (yearElement) yearElement.textContent = localStorage.getItem('userYear') || 'Not specified';
+                    }, 50);
+                    
+                    profileSection.style.display = 'block';
+                    break;
+            }
+
+            // Clear filters on tab switch so user sees everything expected
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('roleFilter').value = '';
+            document.getElementById('deadlineFilter').value = '';
+
+            displayOpportunities(filteredOpps, currentViewMode);
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('userName');
+                window.location.href = 'auth.html';
+            }
+        }
+
+        // AI Chatbot logic
+        function toggleAiChat() {
+            document.getElementById('aiChatWindow').classList.toggle('active');
+        }
+
+        function sendAiMessage(e) {
+            if (e && e.key !== 'Enter' && e.type !== 'click') return;
+            
+            const input = document.getElementById('aiInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatBody = document.getElementById('aiChatBody');
+            
+            // Add user message
+            chatBody.innerHTML += `<div class="ai-message user">${message}</div>`;
+            input.value = '';
+            
+            // Scroll to bottom
+            chatBody.scrollTop = chatBody.scrollHeight;
+
+            // Simulate AI response
+            setTimeout(() => {
+                let response = "I can help you extract opportunities from your emails and messages. Try pasting one in the Add Opportunity form!";
+                if (message.toLowerCase().includes("find") || message.toLowerCase().includes("search")) {
+                    response = "I searched the web for you. I suggest looking at the Google Summer Internship in your Recommended Opportunities.";
+                } else if (message.toLowerCase().includes("hello") || message.toLowerCase().includes("hi")) {
+                    response = "Hello there! I'm RememberMe AI. How can I assist you with your placement journey today?";
+                }
+                
+                chatBody.innerHTML += `<div class="ai-message">${response}</div>`;
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }, 1000);
+        }
+
+        // Close modal and notifications on outside click
+        document.addEventListener('click', function(e) {
+            const addModal = document.getElementById('addModal');
+            if (e.target === addModal) {
+                closeAddModal();
+            }
+
+            const editProfileModal = document.getElementById('editProfileModal');
+            if (e.target === editProfileModal) {
+                closeEditProfileModal();
+            }
+
+            const notifDropdown = document.getElementById('notifDropdown');
+            const notifWrapper = document.getElementById('notifWrapper');
+            if (notifDropdown && notifDropdown.classList.contains('active') && !notifWrapper.contains(e.target)) {
+                notifDropdown.classList.remove('active');
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initDashboard();
+            generateNotifications();
+        });
+    </script>
+
+    <!-- FLOATING AI CHATBOT -->
+    <div class="ai-fab" onclick="toggleAiChat()">🤖</div>
+    <div class="ai-chat-window" id="aiChatWindow">
+        <div class="ai-chat-header">
+            <h3>🤖 AI Assistant</h3>
+            <button class="close-btn" style="font-size:1.2rem;" onclick="toggleAiChat()">&times;</button>
+        </div>
+        <div class="ai-chat-body" id="aiChatBody">
+            <div class="ai-message">Hi! I'm your RememberMe AI assistant. Paste a message here or ask me to find an opportunity!</div>
+        </div>
+        <div class="ai-chat-input">
+            <input type="text" id="aiInput" placeholder="Ask me anything..." onkeypress="sendAiMessage(event)">
+            <button onclick="sendAiMessage({type:'click'})">➤</button>
+        </div>
+    </div>
+</body>
+</html>
